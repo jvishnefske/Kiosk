@@ -55,7 +55,10 @@ jobs:
           seconds=60
           if [ "$EVENT_NAME" = "schedule" ]; then seconds=600; fi
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_SECONDS" ]; then seconds="$INPUT_SECONDS"; fi
-          case "$seconds" in ''|*[!0-9]*) echo "seconds must be a number" >&2; exit 1 ;; esac
+          case "$seconds" in
+            ''|*[!0-9]*) echo "seconds must be a number" >&2; exit 1 ;;
+            *) ;;
+          esac
           mkdir -p "fuzz/work/$TARGET" fuzz/artifacts
           PYTHONPATH=. python "fuzz/fuzz_$TARGET.py" "fuzz/work/$TARGET" "fuzz/corpus/$TARGET" \
             -max_total_time="$seconds" -max_len=256 -artifact_prefix=fuzz/artifacts/

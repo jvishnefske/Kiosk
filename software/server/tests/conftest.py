@@ -12,7 +12,7 @@ os.environ["KIOSK_DATABASE_URI"] = "sqlite:///:memory:"
 CSRF_FIELD = re.compile(r'name="csrf_token" type="hidden" value="([^"]+)"')
 
 
-@pytest.fixture()
+@pytest.fixture
 def app():
     from kiosk import app as kiosk_app
     from kiosk import db
@@ -25,12 +25,12 @@ def app():
         db.session.remove()
 
 
-@pytest.fixture()
+@pytest.fixture
 def client(app):
     return app.test_client()
 
 
-@pytest.fixture()
+@pytest.fixture
 def member(app):
     from kiosk import bcrypt, db
     from kiosk.models import User
