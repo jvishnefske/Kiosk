@@ -35,7 +35,7 @@ rm /home/kiosk/.config/autostart/kiosk.desktop 2>/dev/null
 mkdir -p /home/kiosk/autostart
 chown kiosk:kiosk /home/kiosk/autostart
 
-PWD=`pwd`
+PWD=$(pwd)
 
 echo -n \
 'chromium \
@@ -48,7 +48,7 @@ echo -n \
     --start-maximized \
     --kiosk --app="' \
 >/usr/bin/startkiosk
-echo -n `pwd` >> /usr/bin/startkiosk
+echo -n "$(pwd)" >> /usr/bin/startkiosk
 echo '/index.html" &' >> /usr/bin/startkiosk
 
 chmod a+x /usr/bin/startkiosk
