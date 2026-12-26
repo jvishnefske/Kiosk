@@ -1,15 +1,41 @@
+import os
+
 from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager
+from flask_sqlalchemy import SQLAlchemy
+from flask_wtf.csrf import CSRFProtect
+
+MIN_SECRET_KEY_LENGTH = 32
+
+
+def load_secret_key(environ=os.environ):
+    """Return the Flask secret key from the SECRET_KEY environment variable.
+
+    The key signs session cookies and CSRF tokens, so the app refuses to start
+    without one rather than fall back to a value anyone could read.
+    """
+    key = environ.get("SECRET_KEY", "")
+    if len(key) < MIN_SECRET_KEY_LENGTH:
+        raise RuntimeError(
+            "SECRET_KEY must be set to a random value of at least "
+            f"{MIN_SECRET_KEY_LENGTH} characters, for example: "
+            "export SECRET_KEY=\"$(python3 -c 'import secrets; print(secrets.token_hex(32))')\""
+        )
+    return key
+
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = '5791628bb0b13ce0c676dfde280ba245'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///site.db'
+app.config["SECRET_KEY"] = load_secret_key()
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("KIOSK_DATABASE_URI", "sqlite:///site.db")
 db = SQLAlchemy(app)
 bcrypt = Bcrypt(app)
+csrf = CSRFProtect(app)
 login_manager = LoginManager(app)
-login_manager.login_view = 'login'
-login_manager.login_message_category = 'info'
+login_manager.login_view = "login"
+login_manager.login_message_category = "info"
 
-from kiosk import routes
+from kiosk import routes  # registers the views on the app above
+
+with app.app_context():
+    db.create_all()

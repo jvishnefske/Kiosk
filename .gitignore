@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# Runtime data: the SQLite database and uploaded profile pictures
+software/server/instance/
+*.db
+software/server/kiosk/static/profile_pics/*
+!software/server/kiosk/static/profile_pics/default.jpg
+software/server/fuzz/work/
+software/server/fuzz/artifacts/

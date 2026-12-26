@@ -1,11 +1,16 @@
 import os
 import secrets
+
+from flask import flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required, login_user, logout_user
 from PIL import Image
-from flask import render_template, url_for, flash, redirect, request
-from flaskblog import app, db, bcrypt
-from flaskblog.forms import RegistrationForm, LoginForm, UpdateAccountForm
-from flaskblog.models import User, Post
-from flask_login import login_user, current_user, logout_user, login_required
+from werkzeug.exceptions import HTTPException
+from werkzeug.routing import RoutingException
+
+from kiosk import app, bcrypt, db
+from kiosk.forms import LoginForm, RegistrationForm, UpdateAccountForm
+from kiosk.models import User
+from kiosk.redirects import is_local_path
 
 
 posts = [
@@ -59,11 +64,28 @@ def login():
         user = User.query.filter_by(email=form.email.data).first()
         if user and bcrypt.check_password_hash(user.password, form.password.data):
             login_user(user, remember=form.remember.data)
-            next_page = request.args.get('next')
-            return redirect(next_page) if next_page else redirect(url_for('home'))
+            return redirect(next_page_url(request.args.get('next')))
         else:
             flash('Login Unsuccessful. Please check email and password', 'danger')
     return render_template('login.html', title='Login', form=form)
+
+
+def next_page_url(target):
+    """Map a ``next`` value to a URL of one of this app's own pages.
+
+    Only a same-site path that matches one of the app's GET routes is kept, and
+    the URL is rebuilt with url_for, so a crafted value can never send the user
+    to another site. Anything else falls back to the home page.
+    """
+    if is_local_path(target):
+        adapter = app.url_map.bind("localhost")
+        try:
+            endpoint, values = adapter.match(target.split("?", 1)[0], method="GET")
+        except (HTTPException, RoutingException):
+            endpoint, values = None, None
+        if endpoint and endpoint != "static":
+            return url_for(endpoint, **values)
+    return url_for('home')
 
 
 @app.route("/logout")
