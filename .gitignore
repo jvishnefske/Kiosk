@@ -8,3 +8,7 @@ software/server/kiosk/static/profile_pics/*
 !software/server/kiosk/static/profile_pics/default.jpg
 software/server/fuzz/work/
 software/server/fuzz/artifacts/
+# Coverage output
+.coverage
+coverage.xml
+htmlcov/
