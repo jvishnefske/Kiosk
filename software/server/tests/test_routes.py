@@ -35,7 +35,8 @@ def test_home_lists_the_posts(client, path):
     response = client.get(path)
     assert response.status_code == 200
     page = response.get_data(as_text=True)
-    assert "Blog Post 1" in page and "Blog Post 2" in page
+    assert "Blog Post 1" in page
+    assert "Blog Post 2" in page
 
 
 def test_about_page(client):
@@ -188,7 +189,8 @@ def test_profile_picture_is_saved_as_a_thumbnail(app, client, member):
     response = update_account(client, picture=(_png((400, 200)), "me.png"))
     assert response.status_code == 302
     image_file = User.query.one().image_file
-    assert image_file.endswith(".png") and image_file != "me.png"
+    assert image_file.endswith(".png")
+    assert image_file != "me.png"
     saved_path = Path(app.root_path) / "static" / "profile_pics" / image_file
     try:
         with Image.open(saved_path) as saved:
